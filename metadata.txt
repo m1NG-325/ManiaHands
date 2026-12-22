@@ -1,0 +1,7 @@
+Usecase: ingame, obs-overlay
+Name: osu!mania 左右手实时判定
+Author: m1NG
+CompatibleWith: tosu
+Version: 1.0.0
+Resolution: 680x338
+Notes: osu!mania hand and lane judgements for lazer. 4K labels, accuracy, pauses and speed mods. Lane assignment is estimated.

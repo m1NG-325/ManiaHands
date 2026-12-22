@@ -1,0 +1,50 @@
+[
+  {
+    "uniqueID": "keys",
+    "type": "text",
+    "title": "4K 键位 / Key labels",
+    "description": "按从左到右的顺序填写四个键名，以空格分隔。例：A S L ;",
+    "options": [],
+    "value": "A S L ;"
+  },
+  {
+    "uniqueID": "art",
+    "type": "checkbox",
+    "title": "模糊谱面背景 / Artwork",
+    "description": "显示当前谱面的背景图。",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "opacity",
+    "type": "number",
+    "title": "不透明度 / Opacity (%)",
+    "description": "40–100",
+    "options": [],
+    "value": 100
+  },
+  {
+    "uniqueID": "onlyPlay",
+    "type": "checkbox",
+    "title": "仅游玩与结算时显示 / Hide in menus",
+    "description": "选歌时隐藏面板。",
+    "options": [],
+    "value": false
+  },
+  {
+    "uniqueID": "maniaOnly",
+    "type": "checkbox",
+    "title": "仅 mania 模式 / Mania only",
+    "description": "其他模式下隐藏面板。",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "pauses",
+    "type": "checkbox",
+    "title": "暂停统计 / Pause counter",
+    "description": "暂停次数与累计时长。",
+    "options": [],
+    "value": true
+  }
+]
