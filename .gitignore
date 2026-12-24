@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+/ManiaHands/
+/ManiaHands-Reader/
+*.zip
+*.lnk
+*.log
+*.values.json

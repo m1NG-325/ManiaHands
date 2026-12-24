@@ -16,10 +16,12 @@ const ManiaHands = (() => {
       const [x,,t,kind,,tail]=line.split(",");
       const lane=Math.max(0,Math.min(keys-1,Math.floor(+x*keys/512)));
       if(!Number.isFinite(+t))continue;
-      notes.push({t:+t,lane});
-      if(lazer && (kind&128) && parseInt(tail,10)>+t) notes.push({t:parseInt(tail,10),lane});
+      const head={t:+t,lane};notes.push(head);
+      if(lazer && (kind&128) && parseInt(tail,10)>+t) notes.push({t:parseInt(tail,10),lane,head});
     }
-    return notes.sort((a,b)=>a.t-b.t);
+    notes.sort((a,b)=>a.t-b.t);
+    notes.forEach((note,i)=>{note.index=i;});
+    return notes;
   }
   function frame(d) {
     const b=d.beatmap,p=d.play,r=d.resultsScreen,state=d.state.number;
@@ -37,7 +39,7 @@ const ManiaHands = (() => {
       mania:b.mode.number===3, t:b.time.live,last:b.time.lastObject,
       expected:(obj.total||0)+(lazer?(obj.holds||0):0),failed:!!p.failed,
       paused:!!d.game?.paused,h:result?final:live,err:p.hitErrorArray||[],
-      acc:result?r.accuracy:p.accuracy,combo:p.combo?.current||0,rate,
+      acc:result?r.accuracy:p.accuracy,combo:p.combo?.current||0,maxCombo:(result?r.maxCombo:0)||p.combo?.max||0,rate,
       mirror:name.includes("MR"),random:name.includes("RD"),
       mods:[name==="NM"?"":name,rate!==1?"x"+Number(rate.toFixed(3)):""].filter(Boolean).join(" ")
     };
@@ -49,8 +51,9 @@ const ManiaHands = (() => {
     }
     reset(keys){
       this.all=zeros();this.lanes=Array.from({length:keys},zeros);
-      this.used=new Uint8Array(this.notes.length);this.index=this.offset=0;
+      this.byGrade=null;this.exact=false;this.round=(this.round||0)+1;
       this.armed=this.active=this.finished=this.rewind=false;
+      this.played=false;this.peak=0;this.flashes=[];
       this.pauses=this.elapsed=this.seconds=this.combo=this.acc=this.time=0;
       this.since=this.cleared=null;this.confirmed=false;
       this.status="READY";this.mods="";
@@ -95,6 +98,7 @@ const ManiaHands = (() => {
       }
       this.rewind=false;this.cleared=null;
       if(play && (!this.active||retry)){this.reset(f.keys);prior=0;same=!total;}
+      if(play)this.played=true;
       this.prev=f.state;
       if(play || !prior || (result&&!this.mods))this.mods=f.mods;
       const last=this.notes.at(-1)?.t||f.last,expected=this.notes.length||f.expected;
@@ -102,42 +106,46 @@ const ManiaHands = (() => {
       this.pause(f,now,total>0,same);
       if(play)this.time=f.t;
       this.active=play;
-      this.status=!f.mania?"SELECT MANIA":!this.notes.length||f.random?"TOTAL ONLY":
+      this.status=!f.mania?"SELECT MANIA":
         play?(this.confirmed?"PAUSED":"LIVE"):(result||prior?"LAST PLAY":"READY");
       if((!play&&!result)||f.h.some((v,i)=>v<this.all[i]))return;
-      if(play||total>prior)this.combo=f.combo;
+      this.peak=Math.max(this.peak,f.maxCombo||0,f.combo||0);
+      this.combo=result?(f.maxCombo||this.peak):f.combo;
       const raw=percent(f.h);
       this.acc=!f.acc || Math.abs(f.acc-raw)<.0051?raw:f.acc;
       if(same)return;
-      if(!f.random && this.notes.length)this.assign(f,total-prior);
       this.all=f.h.slice();
+      this.exact=false;
     }
-    assign(f,count){
-      // Only aggregate grades are available. Order new grades by error and
-      // associate each one with an unused nearby head or release.
-      const batch=[];
-      f.h.forEach((v,g)=>{for(let i=this.all[g];i<v;i++)batch.push(g);});
-      const errors=f.err.slice(this.offset,this.offset+count);
-      this.offset=Math.min(f.err.length,this.offset+count);
-      const ordered=[];
-      batch.map((_,i)=>i).sort((a,b)=>Math.abs(errors[a]??Infinity)-Math.abs(errors[b]??Infinity))
-        .forEach((slot,i)=>ordered[slot]=batch[i]);
-      for(let i=0;i<count && this.index<this.notes.length;i++){
-        const grade=ordered[i];
-        let pick=this.index,best=Infinity;
-        if(count<=16 && f.t-this.notes[pick].t<=240){
-          const target=f.t-(grade===5?165:errors[i]||0)*f.rate;
-          for(let k=this.index;k<Math.min(this.notes.length,this.index+20);k++){
-            if(this.used[k])continue;
-            const cost=Math.abs(this.notes[k].t-target)+(k-this.index)*12;
-            if(cost<best){pick=k;best=cost;}
-          }
-        }
-        const lane=this.notes[pick].lane;
-        this.lanes[f.mirror?this.lanes.length-1-lane:lane][grade]++;
-        this.used[pick]=1;
-        while(this.used[this.index])this.index++;
+    timingRange(ids,start,end){
+      const grades=["MAX","300","200","100","50"];
+      const index=(name,fallback)=>{const i=grades.indexOf(String(name));return i<0?fallback:i;};
+      const a=index(start,1),b=index(end,4);
+      const t={fast:0,late:0,n:0};
+      if(!this.byGrade)return t;
+      for(const i of ids)for(let g=Math.min(a,b);g<=Math.max(a,b);g++){
+        const [fast,late,n]=this.byGrade[i][g];
+        t.fast+=fast;t.late+=late;t.n+=n;
       }
+      return t;
+    }
+    accept(data,now=performance.now()){
+      const valid=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(x=>Number.isSafeInteger(x)&&x>=0);
+      const {lanes,timing}=data||{}, n=this.lanes.length;
+      if(!Array.isArray(lanes)||lanes.length!==n||!lanes.every(x=>valid(x,6))||
+         !Array.isArray(timing)||timing.length!==n||!timing.every(x=>valid(x,3))||
+         this.all.some((v,j)=>sum(lanes.map(h=>h[j]))!==v))return false;
+      if(sum(this.lanes.map(sum)))lanes.forEach((h,i)=>{
+        for(let j=5;j>=3;j--)if(h[j]>this.lanes[i][j]){
+          this.flashes[i]={at:now,grade:j};break;
+        }
+      });
+      this.lanes=lanes;
+      this.byGrade=Array.isArray(data.byGrade)&&data.byGrade.length===n&&data.byGrade.every((row,i)=>
+        Array.isArray(row)&&row.length===5&&row.every((x,g)=>valid(x,3)&&x[0]+x[1]<=x[2]&&x[2]<=lanes[i][g]))
+        ?data.byGrade:null;
+      this.exact=true;
+      return true;
     }
   }
   return {Score,parse,frame,percent,format,sum};

@@ -18,8 +18,16 @@
   {
     "uniqueID": "opacity",
     "type": "number",
-    "title": "不透明度 / Opacity (%)",
-    "description": "40–100",
+    "title": "背景不透明度 / Background (%)",
+    "description": "0–100，调整面板底色、谱面背景和表格底纹。",
+    "options": [],
+    "value": 100
+  },
+  {
+    "uniqueID": "textOpacity",
+    "type": "number",
+    "title": "文字不透明度 / Text (%)",
+    "description": "0–100，独立调整文字和数字。",
     "options": [],
     "value": 100
   },
@@ -44,6 +52,146 @@
     "type": "checkbox",
     "title": "暂停统计 / Pause counter",
     "description": "暂停次数与累计时长。",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "minimal",
+    "type": "checkbox",
+    "title": "极简模式 / Minimal",
+    "description": "左右手 ACC 和 MISS",
+    "options": [],
+    "value": false
+  },
+  {
+    "uniqueID": "timing",
+    "type": "checkbox",
+    "title": "时机统计 / Timing",
+    "description": "默认统计 300 到 50。零偏差和 MISS 不计入。",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "timingStart",
+    "type": "options",
+    "title": "FAST / LATE 起始判定 / Start",
+    "description": "包含两端，按 MAX、300、200、100、50 排列。两端相同则只统计该档。",
+    "options": [
+      "MAX",
+      "300",
+      "200",
+      "100",
+      "50"
+    ],
+    "value": "300"
+  },
+  {
+    "uniqueID": "timingEnd",
+    "type": "options",
+    "title": "FAST / LATE 截止判定 / End",
+    "description": "包含两端，按 MAX、300、200、100、50 排列。两端相同则只统计该档。",
+    "options": [
+      "MAX",
+      "300",
+      "200",
+      "100",
+      "50"
+    ],
+    "value": "50"
+  },
+  {
+    "uniqueID": "delta",
+    "type": "checkbox",
+    "title": "左右手差值 / ACC gap",
+    "description": "左右手差值 / ACC gap",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "lights",
+    "type": "checkbox",
+    "title": "键位亮起 / Key lights",
+    "description": "4K 仅按真实按住状态亮起，松开即灭。请开启 tosu 的 Enable Key Overlay。",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "flash",
+    "type": "checkbox",
+    "title": "失误高亮 / Error flash",
+    "description": "失误高亮 / Error flash",
+    "options": [],
+    "value": true
+  },
+  {
+    "uniqueID": "hideRows",
+    "type": "text",
+    "title": "隐藏行 / Hide rows",
+    "description": "空格分隔 MAX 300 200 100 50 MISS RATIO ACC FAST LATE",
+    "options": [],
+    "value": ""
+  },
+  {
+    "uniqueID": "hideCols",
+    "type": "text",
+    "title": "隐藏列 / Hide columns",
+    "description": "空格分隔 ALL LEFT RIGHT LANES 或轨号，例如 1 4",
+    "options": [],
+    "value": ""
+  },
+  {
+    "uniqueID": "background",
+    "type": "text",
+    "title": "背景 / Background",
+    "description": "blur 模糊、solid 纯色、clear 透明",
+    "options": [],
+    "value": "blur"
+  },
+  {
+    "uniqueID": "panelColor",
+    "type": "text",
+    "title": "底色 / Panel color",
+    "description": "#RRGGBB",
+    "options": [],
+    "value": "#101827"
+  },
+  {
+    "uniqueID": "font",
+    "type": "text",
+    "title": "字体 / Font",
+    "description": "本机字体名称",
+    "options": [],
+    "value": "Segoe UI"
+  },
+  {
+    "uniqueID": "fontSize",
+    "type": "number",
+    "title": "字号 / Font (%)",
+    "description": "75–125",
+    "options": [],
+    "value": 100
+  },
+  {
+    "uniqueID": "colors",
+    "type": "text",
+    "title": "判定颜色 / Grade colors",
+    "description": "依次填写六个 #RRGGBB，空格分隔，留空使用默认值",
+    "options": [],
+    "value": ""
+  },
+  {
+    "uniqueID": "history",
+    "type": "checkbox",
+    "title": "显示历史 / Recent plays",
+    "description": "选歌或结算时显示本地最近 10 局。",
+    "options": [],
+    "value": false
+  },
+  {
+    "uniqueID": "saveHistory",
+    "type": "checkbox",
+    "title": "保存历史 / Save locally",
+    "description": "仅保存本浏览器最近 10 局，关闭清除记录。",
     "options": [],
     "value": true
   }
